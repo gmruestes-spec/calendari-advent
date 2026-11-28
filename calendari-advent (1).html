@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calendari d’advent per a dos</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎄%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#eef3f1;--ink:#10261f;--tile:#12372f;--tileink:#f4efe2;--accent:#9e2a4a;--gold:#d4a34a;--card:#fff;--line:#cfdcd7;--mut:#51675f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1a16;--ink:#e8f0ec;--tile:#1d4a3f;--tileink:#f4efe2;--accent:#e0708f;--gold:#d4a34a;--card:#14261f;--line:#25423a;--mut:#9bb3aa}}
+:root[data-theme="dark"]{--bg:#0c1a16;--ink:#e8f0ec;--tile:#1d4a3f;--tileink:#f4efe2;--accent:#e0708f;--gold:#d4a34a;--card:#14261f;--line:#25423a;--mut:#9bb3aa}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif}
+#app{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+h1,h2{font-family:Fraunces,Georgia,serif;line-height:1.15;margin:0 0 6px}
+h1{font-size:clamp(30px,7vw,46px)}
+header p,.mut{color:var(--mut);margin:0 0 16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0;display:grid;gap:12px}
+label{display:grid;gap:4px;font-weight:500;font-size:14px}
+input,textarea,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%}
+textarea{min-height:90px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button,.btn{font:inherit;font-weight:700;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:10px 18px;cursor:pointer;text-align:center;display:inline-block}
+button.ghost,.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn{background:var(--tile);color:var(--tileink)}
+button:focus-visible,.btn:focus-within,input:focus-visible,textarea:focus-visible,.tile:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:14px}
+.tile{aspect-ratio:3/4;border-radius:50% 50% 10px 10px/32% 32% 10px 10px;background:var(--tile);color:var(--tileink);border:2px solid var(--gold);display:grid;place-content:center;gap:2px;padding:6px;position:relative}
+.tile b{font:700 30px Fraunces,Georgia,serif}
+.tile small{font-weight:400;font-size:12px;opacity:.85}
+.tile.filled::after{content:"";position:absolute;top:10px;right:14px;width:9px;height:9px;border-radius:50%;background:var(--gold)}
+.tile.locked{opacity:.45;border-color:transparent;cursor:not-allowed}
+.tile.open{background:var(--gold);color:#2a1d05}
+dialog{width:min(560px,94vw);max-height:90vh;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:20px}
+dialog::backdrop{background:rgba(5,15,12,.6)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.row input{flex:1;min-width:140px}
+.it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin:6px 0}
+.x{background:none;color:var(--mut);padding:2px 8px}
+.msg{white-space:pre-wrap;font-size:18px;font-family:Fraunces,Georgia,serif}
+.gift{margin:12px 0}
+.gift img,.gift video{max-width:100%;border-radius:10px;display:block}
+.gift audio{width:100%}
+.voucher{border:2px dashed var(--gold);border-radius:12px;padding:14px;display:grid;gap:6px;justify-items:start}
+.voucher span{font:500 20px Fraunces,Georgia,serif}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;display:none;z-index:99;max-width:90vw}
+@media (prefers-reduced-motion:no-preference){.tile.open:not(:disabled):hover{transform:rotate(-2deg)}.tile{transition:transform .15s}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s), dlg=$("#dlg");
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ico={img:"🖼️",audio:"🎵",video:"🎬",pdf:"📄",voucher:"🎟️",link:"🔗"};
+
+/* ---------- Emmagatzematge: metadades a localStorage, fitxers a IndexedDB ---------- */
+const mem={};
+const DB=new Promise((res,rej)=>{try{const r=indexedDB.open("advent",1);r.onupgradeneeded=()=>r.result.createObjectStore("m");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+async function put(id,b){mem[id]=b;try{const db=await DB;await new Promise((ok,ko)=>{const t=db.transaction("m","readwrite");t.objectStore("m").put(b,id);t.oncomplete=ok;t.onerror=ko})}catch(e){}}
+async function get(id){if(mem[id])return mem[id];try{const db=await DB;return await new Promise((ok,ko)=>{const r=db.transaction("m").objectStore("m").get(id);r.onsuccess=()=>ok(r.result);r.onerror=ko})}catch(e){return null}}
+let S=null;try{S=JSON.parse(localStorage.getItem("adv"))}catch(e){}
+S=S||{mode:"setup",test:false,opened:{},red:{},days:{},meta:{title:"El nostre calendari d’advent",from:"",to:"",email:"",url:"",hour:8,start:new Date().getFullYear()+"-12-01",n:24}};
+const save=()=>{try{localStorage.setItem("adv",JSON.stringify(S))}catch(e){}};
+const toURL=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+function toBlob(u){const[h,b]=u.split(",");const bin=atob(b),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:h.match(/:(.*?);/)[1]})}
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2600)}
+
+/* ---------- Dates ---------- */
+const dayDate=i=>{const[y,m,d]=S.meta.start.split("-").map(Number);return new Date(y,m-1,d+i,S.meta.hour??8)};
+const fmt=i=>dayDate(i).toLocaleDateString("ca",{day:"numeric",month:"long"});
+const isOpen=i=>S.test||new Date()>=dayDate(i);
+
+/* ---------- Pantalles ---------- */
+function render(){const a=$("#app");if(S.mode==="setup")return setup(a);
+const m=S.meta,edit=S.mode==="edit";
+a.innerHTML=`<header><h1>${esc(m.title)}</h1><p>${edit?`Preparant els regals per a ${esc(m.to)}. Toca un dia per afegir-hi la sorpresa.`:`De part de ${esc(m.from)} per a tu, ${esc(m.to)}. Cada dia s’obre una porta nova.`}</p></header>
+<div class="bar">${edit?`<button id="sh">Compartir amb la parella</button><button id="ts" class="ghost">Provar com a parella</button><button id="nt" class="ghost">Avís per Gmail</button><button id="cfg" class="ghost">Dades</button>`:`<button id="out" class="ghost">${S.test?"Tornar a editar":"Tornar a l’inici"}</button>`}</div>
+<div class="grid">${Array.from({length:m.n},(_,i)=>{const d=S.days[i],has=d&&(d.text||d.items.length),op=isOpen(i);
+return `<button class="tile ${edit?(has?"filled":""):(op?"open":"locked")}" data-i="${i}" aria-label="Dia ${i+1}"><b>${i+1}</b><small>${edit||!op?"":""}${edit?fmt(i):op?(S.opened[i]?"Obert":"Obre"):"🔒 "+fmt(i)}</small></button>`}).join("")}</div>`;
+a.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(edit)openEdit(i);else if(isOpen(i))openView(i);else toast("Encara no! Aquesta porta s’obre el "+fmt(i)+" a les "+(S.meta.hour??8)+":00.")});
+if(edit){$("#sh").onclick=share;$("#ts").onclick=()=>{S.mode="view";S.test=true;save();render()};$("#cfg").onclick=()=>{S.mode="setup";render()};$("#nt").onclick=notify}
+else $("#out").onclick=()=>{S.mode=S.test?"edit":"setup";S.test=false;save();render()};
+}
+
+function setup(a){const m=S.meta;
+a.innerHTML=`<header><h1>Calendari d’advent per a dos</h1><p>Omple les dades, prepara un regal per a cada dia i envia’l a la teva parella.</p></header>
+<div class="panel"><label>Títol<input id="t" value="${esc(m.title)}"></label>
+<label>El teu nom<input id="f" value="${esc(m.from)}"></label>
+<label>Nom de la teva parella<input id="o" value="${esc(m.to)}"></label>
+<div class="two"><label>Primer dia<input type="date" id="s" value="${m.start}"></label><label>Nombre de dies<input type="number" id="n" min="1" max="31" value="${m.n}"></label></div>
+<label>Correu Gmail de la teva parella<input type="email" id="e" value="${esc(m.email)}" placeholder="ella@gmail.com"></label>
+<label>Enllaç on tindreu la web penjada<input type="url" id="u" value="${esc(m.url)}" placeholder="https://…"></label>
+<label>Hora a la qual s’obre cada porta (0–23)<input type="number" id="h" min="0" max="23" value="${m.hour??8}"></label>
+<button id="go">${Object.keys(S.days).length?"Desar i tornar al calendari":"Crear el calendari"}</button></div>
+<div class="panel"><b>Has rebut un calendari?</b><p class="mut" style="margin:0">Obre el fitxer .advent que t’ha enviat la teva parella.</p><label class="btn">Obrir fitxer<input type="file" id="imp" accept=".advent,application/json" hidden></label></div>
+${Object.keys(S.days).length?`<button id="rs" class="ghost">Esborrar-ho tot i començar de nou</button>`:""}`;
+$("#go").onclick=()=>{const f=$("#f").value.trim(),o=$("#o").value.trim();if(!f||!o)return toast("Escriu el teu nom i el de la teva parella.");
+S.meta={title:$("#t").value.trim()||"El nostre calendari d’advent",from:f,to:o,start:$("#s").value||m.start,n:Math.min(31,Math.max(1,+$("#n").value||24)),email:$("#e").value.trim(),url:$("#u").value.trim(),hour:Math.min(23,Math.max(0,+$("#h").value||8))};S.mode="edit";save();render()};
+$("#imp").onchange=async e=>{const file=e.target.files[0];if(!file)return;
+try{const j=JSON.parse(await file.text());for(const[id,v]of Object.entries(j.media||{}))await put(id,toBlob(v.d));
+S={mode:"view",test:false,opened:{},red:{},meta:j.meta,days:j.days};save();render()}catch(err){toast("Aquest fitxer no és vàlid.")}};
+if($("#rs"))$("#rs").onclick=()=>{S.days={};S.opened={};S.red={};save();render()};
+}
+
+/* ---------- Editor d’un dia ---------- */
+function openEdit(i){const d=S.days[i]=S.days[i]||{text:"",items:[]};
+dlg.innerHTML=`<h2>Dia ${i+1} · ${fmt(i)}</h2><label>Missatge<textarea id="tx" placeholder="Escriu-hi unes paraules per a aquest dia…">${esc(d.text)}</textarea></label>
+<div id="its"></div>
+<div class="row"><label class="btn">＋ Foto, àudio, vídeo o PDF<input type="file" id="fi" multiple accept="image/*,audio/*,video/*,application/pdf" hidden></label></div>
+<div class="row"><select id="ty" style="width:auto"><option value="voucher">Val per…</option><option value="link">Enllaç</option></select><input id="iv" placeholder="Ex.: Un massatge de 30 minuts"><button id="ad" class="ghost">Afegir</button></div>
+<div class="row"><button id="ok">Desar</button><button id="pr" class="ghost">Previsualitzar</button></div>`;
+if(!dlg.open)dlg.showModal();list(d);
+$("#tx").oninput=e=>{d.text=e.target.value;save()};
+$("#fi").onchange=async e=>{for(const f of e.target.files){const id=Date.now()+"-"+Math.random().toString(36).slice(2);await put(id,f);
+const t=f.type.startsWith("image")?"img":f.type.startsWith("audio")?"audio":f.type.startsWith("video")?"video":"pdf";d.items.push({t,id,name:f.name})}
+save();list(d);if([...e.target.files].some(f=>f.size>15e6))toast("Fitxers grans faran pesat el fitxer de compartir.")};
+$("#ad").onclick=()=>{let v=$("#iv").value.trim();if(!v)return;const t=$("#ty").value;if(t==="link"&&!/^https?:\/\//.test(v))v="https://"+v;
+d.items.push({t,text:v});$("#iv").value="";save();list(d)};
+$("#ok").onclick=()=>dlg.close();$("#pr").onclick=()=>openView(i);
+}
+function list(d){const box=$("#its");box.innerHTML=d.items.map((it,k)=>`<div class="it"><span>${ico[it.t]} ${esc(it.name||it.text)}</span><button class="x" data-k="${k}" aria-label="Eliminar">✕</button></div>`).join("")||`<p class="mut">Encara no hi ha cap regal. Afegeix una foto, un àudio, un vídeo o un val.</p>`;
+box.querySelectorAll(".x").forEach(b=>b.onclick=()=>{d.items.splice(+b.dataset.k,1);save();list(d)})}
+
+/* ---------- Vista del regal ---------- */
+async function openView(i){const d=S.days[i]||{text:"",items:[]};S.opened[i]=1;save();
+dlg.innerHTML=`<h2>Dia ${i+1}</h2><p class="msg">${esc(d.text)||(d.items.length?"":"Avui no hi ha cap sorpresa preparada.")}</p><div id="vw"></div><div class="row"><button id="cl" class="ghost">Tancar</button></div>`;
+if(!dlg.open)dlg.showModal();$("#cl").onclick=()=>dlg.close();
+const box=$("#vw");
+for(const[k,it]of d.items.entries()){const el=document.createElement("div");el.className="gift";
+if(it.id){const b=await get(it.id);if(!b){el.textContent="Aquest fitxer no està disponible en aquest navegador.";box.append(el);continue}
+const u=URL.createObjectURL(b);
+el.innerHTML=it.t==="img"?`<img src="${u}" alt="${esc(it.name)}">`:it.t==="audio"?`<audio controls src="${u}"></audio>`:it.t==="video"?`<video controls playsinline src="${u}"></video>`:`<a href="${u}" download="${esc(it.name)}">📄 ${esc(it.name)}</a>`}
+else if(it.t==="voucher"){const key=i+"-"+k,done=S.red[key];el.className="gift voucher";
+el.innerHTML=`<b>Val per</b><span>${esc(it.text)}</span><button ${done?"disabled":""}>${done?"Bescanviat":"Bescanviar"}</button>`;
+el.querySelector("button").onclick=e=>{S.red[key]=1;save();e.target.disabled=true;e.target.textContent="Bescanviat"}}
+else el.innerHTML=`<a href="${esc(it.text)}" target="_blank" rel="noopener noreferrer">🔗 ${esc(it.text)}</a>`;
+box.append(el)}}
+dlg.onclose=()=>render();
+
+/* ---------- Compartir: genera un fitxer .advent amb tot el contingut ---------- */
+async function share(){toast("Preparant el fitxer…");const media={};
+for(const d of Object.values(S.days))for(const it of d.items)if(it.id){const b=await get(it.id);if(b)media[it.id]={n:it.name,d:await toURL(b)}}
+const blob=new Blob([JSON.stringify({v:1,meta:S.meta,days:S.days,media})],{type:"application/json"});
+const f=new File([blob],"calendari-advent.advent",{type:"application/json"});
+if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:S.meta.title});return}catch(e){if(e.name==="AbortError")return}}
+const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=f.name;document.body.append(a);a.click();a.remove();
+toast("Fitxer descarregat. Envia’l a la teva parella.")}
+
+/* ---------- Avís diari per Gmail: genera un Google Apps Script amb la teva configuració ---------- */
+function notify(){const m=S.meta;
+if(!m.email||!m.url){S.mode="setup";render();return toast("Afegeix el correu de la teva parella i l’enllaç de la web a Dades.")}
+const cfg={to:m.email,toName:m.to,from:m.from,url:m.url,start:m.start,n:m.n,hour:m.hour??8};
+const code=[
+"var CFG = "+JSON.stringify(cfg)+";","",
+"// 1) Executa «prova» per rebre un correu d’assaig a tu.",
+"function prova() { enviar(0, Session.getActiveUser().getEmail()); }","",
+"// 2) Executa «activar» UNA vegada: crea l’avís diari.",
+"function activar() {",
+"  ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });",
+"  ScriptApp.newTrigger('enviarAvui').timeBased().atHour(CFG.hour).everyDays(1).create();",
+"}","",
+"function enviarAvui() {",
+"  var p = CFG.start.split('-').map(Number);",
+"  var avui = new Date(); avui.setHours(0, 0, 0, 0);",
+"  var i = Math.round((avui - new Date(p[0], p[1] - 1, p[2])) / 864e5);",
+"  if (i >= 0 && i < CFG.n) enviar(i, CFG.to);",
+"}","",
+"function enviar(i, dest) {",
+"  GmailApp.sendEmail(dest, '🎁 Dia ' + (i + 1) + ': ja pots obrir la porta',",
+"    'Hola ' + CFG.toName + '!\\n\\nAvui s’obre la porta del dia ' + (i + 1) + ' del calendari d’advent que ' + CFG.from + ' ha preparat per a tu.\\n\\nObre-la aquí: ' + CFG.url);",
+"}"].join("\n");
+dlg.innerHTML=`<h2>Avís diari per Gmail</h2><ol class="mut"><li>Obre script.google.com i crea un projecte nou.</li><li>Esborra el codi que hi ha i enganxa-hi aquest.</li><li>Executa «prova» i accepta els permisos: rebràs un correu d’assaig.</li><li>Executa «activar» una sola vegada. Cada dia a les ${cfg.hour}:00 s’enviarà l’avís a ${esc(cfg.to)}.</li></ol><textarea id="cd" readonly style="min-height:200px;font:12px monospace"></textarea><div class="row"><button id="cp">Copiar codi</button><button id="cl" class="ghost">Tancar</button></div>`;
+$("#cd").value=code;dlg.showModal();$("#cl").onclick=()=>dlg.close();
+$("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(code)}catch(e){$("#cd").select();document.execCommand("copy")}toast("Codi copiat.")}}
+render();
+</script>
+</body>
+</html>
